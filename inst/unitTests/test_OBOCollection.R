@@ -93,13 +93,18 @@ test_obo_as_graphNEL <- function() {
 }
 
 test_goSlim <- function() {
+    ## expected rows = bundled CC slim terms still present in installed GO.db
+    terms <- mget(ids(obo), GO.db::GOTERM, ifnotfound=NA)
+    terms <- terms[!is.na(terms)]
+    n <- sum(vapply(terms, AnnotationDbi::Ontology, character(1)) == "CC")
+
     id <- GOCollection("GO:0005618")
     res <- goSlim(id, obo, "CC")
-    checkIdentical(25L, nrow(res))
+    checkIdentical(n, nrow(res))
     checkIdentical(3L, sum(res$Count))
 
     id <- GOCollection(rep("GO:0005618", 2))
     res <- goSlim(id, obo, "CC")
-    checkIdentical(25L, nrow(res))
+    checkIdentical(n, nrow(res))
     checkIdentical(6L, sum(res$Count))
 }
